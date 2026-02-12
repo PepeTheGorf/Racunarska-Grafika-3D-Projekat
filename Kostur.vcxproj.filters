@@ -1,0 +1,157 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{43055d1f-0594-4573-a163-8ec216ecf85c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Util.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Patty.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Button.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Stove.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Table.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\LoadingBar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Ingredient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Camera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Model.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Main3D.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Header\stb_image.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Util.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Patty.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Button.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Stove.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\LoadingBar.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Table.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Ingredient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Camera.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Header\Model.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="Shaders\basic.vert">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\basic.frag">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Resources\donja.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\gornja.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\krastavcic.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\luk.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\pljeskavica.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\salata.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\sir.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\sos1.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\sos2.mtl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Shaders\basic3d.vert" />
+    <None Include="Shaders\basic3d.frag" />
+    <None Include="Shaders\hud.vert" />
+    <None Include="Shaders\hud.frag" />
+    <None Include="update_vcxproj.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="Resources\donja.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\gornja.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\krastavcic.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\luk.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\pljeskavica.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\salata.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\sir.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\sos1.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+    <Object Include="Resources\sos2.obj">
+      <Filter>Resource Files</Filter>
+    </Object>
+  </ItemGroup>
+</Project>

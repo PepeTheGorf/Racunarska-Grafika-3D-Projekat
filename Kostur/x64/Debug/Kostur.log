@@ -1,0 +1,12 @@
+﻿  Button.cpp
+  Camera.cpp
+  LoadingBar.cpp
+  Main3D.cpp
+C:\Users\boris\OneDrive\Desktop\RG_Kostur\3DProjekat\Racunarska-Grafika-3D-Projekat\Source\Button.cpp(58,16): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\boris\OneDrive\Desktop\RG_Kostur\3DProjekat\Racunarska-Grafika-3D-Projekat\Source\Button.cpp(59,16): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+  Model.cpp
+  Util.cpp
+C:\Users\boris\OneDrive\Desktop\RG_Kostur\3DProjekat\Racunarska-Grafika-3D-Projekat\Source\Util.cpp(1,10): warning C4067: unexpected tokens following preprocessor directive - expected a newline
+  Generating Code...
+C:\Users\boris\OneDrive\Desktop\RG_Kostur\3DProjekat\Racunarska-Grafika-3D-Projekat\Source\Util.cpp(179,1): warning C4715: 'loadImageToCursor': not all control paths return a value
+  Kostur.vcxproj -> C:\Users\boris\OneDrive\Desktop\RG_Kostur\3DProjekat\Racunarska-Grafika-3D-Projekat\x64\Debug\Kostur.exe

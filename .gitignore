@@ -1,0 +1,19 @@
+# NuGet packages folder
+packages/
+
+# If using PackageReference (optional safety)
+*.nupkg
+
+# Build output folders
+bin/
+obj/
+
+# Visual Studio user files
+*.user
+*.suo
+.vs/
+
+# DLLs and compiled binaries
+*.dll
+*.exe
+*.pdb
