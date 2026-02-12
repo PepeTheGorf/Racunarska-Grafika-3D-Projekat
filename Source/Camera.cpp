@@ -67,19 +67,16 @@ void Camera::getViewMatrix(float* mat) const {
 
     float upX = 0.0f, upY = 1.0f, upZ = 0.0f;
 
-    // right = front x up
     float rX = fy * upZ - fz * upY;
     float rY = fz * upX - fx * upZ;
     float rZ = fx * upY - fy * upX;
     float rLen = sqrtf(rX * rX + rY * rY + rZ * rZ);
     if (rLen > 0.0001f) { rX /= rLen; rY /= rLen; rZ /= rLen; }
 
-    // true up = right x front
     float uX = rY * fz - rZ * fy;
     float uY = rZ * fx - rX * fz;
     float uZ = rX * fy - rY * fx;
 
-    // column-major
     mat[0] = rX;    mat[4] = rY;    mat[8]  = rZ;    mat[12] = -(rX * posX + rY * posY + rZ * posZ);
     mat[1] = uX;    mat[5] = uY;    mat[9]  = uZ;    mat[13] = -(uX * posX + uY * posY + uZ * posZ);
     mat[2] = -fx;   mat[6] = -fy;   mat[10] = -fz;   mat[14] = fx * posX + fy * posY + fz * posZ;

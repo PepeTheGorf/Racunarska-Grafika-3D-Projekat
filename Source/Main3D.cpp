@@ -6,6 +6,7 @@
 #include "../Header/LoadingBar.h"
 #include "../Header/Camera.h"
 #include "../Header/Model.h"
+#include "../Header/Crosshair.h"
 
 #include <iostream>
 #include <thread>
@@ -13,7 +14,6 @@
 #include <cmath>
 #include <cstring>
 
-// 3D Brza Hrana - OpenGL 3.3 Programmable Pipeline
 
 bool orderPlaced = false;
 bool burgerDone = false;
@@ -25,14 +25,14 @@ Button* orderButton = nullptr;
 Button* student = nullptr;
 Button* endMessage = nullptr;
 LoadingBar* loadingBar = nullptr;
+Crosshair* crosshair = nullptr;
 
 Camera* camera = nullptr;
-bool cameraLocked = true; // locked during button/end screen
+bool cameraLocked = true; 
 
 float lastMouseX = 0.0f, lastMouseY = 0.0f;
 bool firstMouse = true;
 
-// Models
 Model* stoveModel = nullptr;
 Model* tableModel = nullptr;
 Model* pattyModel = nullptr;
@@ -44,36 +44,31 @@ Model* lightswitchModel = nullptr;
 Model* ketchupBottle = nullptr;
 Model* mustardBottle = nullptr;
 
-// Light positions for each phase
 float stoveLightX = 0.0f, stoveLightY = 2.2f, stoveLightZ = 2.0f;
 float tableLightX = 0.0f, tableLightY = 3.0f, tableLightZ = 2.0f;
 
-// OBJ models for ingredients
-Model* bunBottomModel = nullptr;   // donja
-Model* bunTopModel = nullptr;      // gornja
-Model* meatModel = nullptr;        // pljeskavica
-Model* tomatoModel = nullptr;      // paradajz
-Model* picklesModel = nullptr;     // krastavcic
-Model* onionModel = nullptr;       // luk
-Model* lettuceModel = nullptr;     // salata
-Model* cheeseModel = nullptr;      // sir
-Model* sauce1Model = nullptr;      // sos1 (ketchup)
-Model* sauce2Model = nullptr;      // sos2 (mustard)
+Model* bunBottomModel = nullptr;   
+Model* bunTopModel = nullptr;    
+Model* meatModel = nullptr;        
+Model* tomatoModel = nullptr;     
+Model* picklesModel = nullptr;     
+Model* onionModel = nullptr;       
+Model* lettuceModel = nullptr;     
+Model* cheeseModel = nullptr;      
+Model* sauce1Model = nullptr;      
+Model* sauce2Model = nullptr;      
 
-// Positions for ingredient stacking
 float pattyX = 2.0f, pattyY = 1.5f, pattyZ = 0.0f;
 float ingredientX = 2.0f, ingredientZ = 0.0f;
-float stackY = 1.05f; // starting stack Y on table
+float stackY = 1.05f; 
 
 int currentIngredientIndex = 0;
 bool pattyPlaced = false;
 
-// Patty state during frying
 float fryPattyX = 0.0f, fryPattyY = 1.6f, fryPattyZ = 2.0f;
 float fryProgress = 0.0f;
 float pattyColorR = 0.92f, pattyColorG = 0.55f, pattyColorB = 0.6f;
 
-// Ingredient order: bunBottom, meat, tomato, ketchup, mustard, pickles, onion, lettuce, cheese, bunTop
 struct IngredientInfo {
     Model* model;
     float r, g, b;
@@ -81,8 +76,8 @@ struct IngredientInfo {
     float scale;
     bool placed;
     bool isSauce;
-    int sauceType; // 1=ketchup, 2=mustard
-    bool activated; // true once the ingredient has been given its spawn Y
+    int sauceType; // 1=kecap, 2=senf
+    bool activated; 
 };
 
 std::vector<IngredientInfo> ingredients;
@@ -125,47 +120,71 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
     camera->processMouse(xoff, yoff);
 }
 
+bool checkRaySwitchIntersection(float rayOriginX, float rayOriginY, float rayOriginZ,
+                                 float rayDirX, float rayDirY, float rayDirZ,
+                                 float switchX, float switchY, float switchZ, float switchScale) {
+    // Much larger collision radius for easier clicking
+    float switchRadius = 1.2f * switchScale;
+    
+    float ocX = rayOriginX - switchX;
+    float ocY = rayOriginY - switchY;
+    float ocZ = rayOriginZ - switchZ;
+    
+    float a = rayDirX * rayDirX + rayDirY * rayDirY + rayDirZ * rayDirZ;
+    float b = 2.0f * (ocX * rayDirX + ocY * rayDirY + ocZ * rayDirZ);
+    float c = (ocX * ocX + ocY * ocY + ocZ * ocZ) - (switchRadius * switchRadius);
+    
+    float discriminant = b * b - 4 * a * c;
+    
+    if (discriminant < 0) return false;
+    
+    float t = (-b - sqrtf(discriminant)) / (2.0f * a);
+    return t > 0 && t < 20.0f;  // Increased max distance too
+}
+
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
-    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && !orderPlaced) {
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         double xpos, ypos;
         glfwGetCursorPos(window, &xpos, &ypos);
         int width, height;
         glfwGetWindowSize(window, &width, &height);
-        if (orderButton && orderButton->checkClick(xpos, ypos, width, height)) {
-            orderPlaced = true;
-            cameraLocked = false;
-            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        
+        if (!orderPlaced) {
+            if (orderButton && orderButton->checkClick(xpos, ypos, width, height)) {
+                orderPlaced = true;
+                cameraLocked = false;
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            }
+        } else if (!cameraLocked) {
+            // Ray is from camera front direction (center of screen)
+            float fx, fy, fz;
+            camera->getFrontVector(fx, fy, fz);
+            
+            if (checkRaySwitchIntersection(camera->posX, camera->posY, camera->posZ,
+                                          fx, fy, fz,
+                                          -2.5f, 1.5f, 2.5f, 0.15f)) {
+                lightOn = !lightOn;
+                std::cout << "Light switched " << (lightOn ? "ON" : "OFF") << std::endl;
+            }
         }
     }
 }
 
 void setupIngredients() {
-    float baseY = 1.05f;  // just above table surface
-    float spawnX = 1.0f;  // at edge of table
+    float baseY = 1.05f;  
+    float spawnX = 1.0f; 
     float spawnZ = 2.0f;
-    // 0: bun bottom
     ingredients.push_back({ bunBottomModel, 0.87f, 0.72f, 0.53f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 1: meat (patty) - placeholder, handled separately
     ingredients.push_back({ meatModel, 0.55f, 0.27f, 0.07f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 2: tomato
     ingredients.push_back({ tomatoModel, 0.9f, 0.2f, 0.2f, spawnX, baseY, spawnZ, 0.08f, false, false, 0, false });
-    // 3: ketchup (sauce) - uses procedural bottle
     ingredients.push_back({ ketchupBottle, 0.8f, 0.1f, 0.1f, spawnX, baseY, spawnZ, 1.0f, false, true, 1, false });
-    // 4: mustard (sauce) - uses procedural bottle
     ingredients.push_back({ mustardBottle, 0.85f, 0.75f, 0.1f, spawnX, baseY, spawnZ, 1.0f, false, true, 2, false });
-    // 5: pickles 1
     ingredients.push_back({ picklesModel, 0.4f, 0.6f, 0.2f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 6: pickles 2
     ingredients.push_back({ picklesModel, 0.4f, 0.6f, 0.2f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 7: pickles 3
     ingredients.push_back({ picklesModel, 0.4f, 0.6f, 0.2f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 8: onion
     ingredients.push_back({ onionModel, 0.9f, 0.85f, 0.8f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 9: lettuce
     ingredients.push_back({ lettuceModel, 0.2f, 0.7f, 0.2f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 10: cheese
     ingredients.push_back({ cheeseModel, 1.0f, 0.85f, 0.2f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
-    // 11: bun top
     ingredients.push_back({ bunTopModel, 0.87f, 0.72f, 0.53f, spawnX, baseY, spawnZ, 0.3f, false, false, 0, false });
 }
 
@@ -195,9 +214,6 @@ int main()
     glfwSetKeyCallback(window, [](GLFWwindow* w, int key, int scancode, int action, int mods) {
         if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
             glfwSetWindowShouldClose(w, true);
-        }
-        if (key == GLFW_KEY_P && action == GLFW_PRESS) {
-            lightOn = !lightOn;
         }
         if (key == GLFW_KEY_3 && action == GLFW_PRESS) {
             depthTestEnabled = !depthTestEnabled;
@@ -233,7 +249,6 @@ int main()
     // Camera
     camera = new Camera(0.0f, 2.5f, 6.0f);
 
-    // Create procedural models
     stoveModel = new Model();
     Model::createStoveWithLegs(*stoveModel, 2.0f, 0.8f, 1.5f, 0.1f, 0.5f);
 
@@ -293,6 +308,7 @@ int main()
     student = new Button(0.8f, 0.9f, 0.2f, 0.1f);
     loadingBar = new LoadingBar(0.0f, 1.0f - 0.05f, 0.6f, 0.05f);
     endMessage = new Button(0.0f, 0.5f, 1.5f, 1.0f);
+    crosshair = new Crosshair(0.015f);
 
     setupIngredients();
 
@@ -305,7 +321,6 @@ int main()
 
     float aspect = (float)mode->width / (float)mode->height;
 
-    // Stove with legs: base at Y=0, legs=0.5, top=0.8, so cooking surface at Y=0.9
     float stoveX = 0.0f, stoveY = 0.0f, stoveZ = 2.0f;
     float tableX = 0.0f, tableY = 0.0f, tableZ = 2.0f;
     float tableTopY = 0.9f + 0.1f; 
@@ -341,10 +356,10 @@ int main()
         float lightR, lightG, lightB;
         if (orderPlaced && fryProgress >= 1.0f) {
             lightPosX = tableLightX; lightPosY = tableLightY; lightPosZ = tableLightZ;
-            lightR = 1.4f; lightG = 1.3f; lightB = 1.1f;
+            lightR = 0.7f; lightG = 0.65f; lightB = 0.6f;
         } else {
             lightPosX = stoveLightX; lightPosY = stoveLightY; lightPosZ = stoveLightZ;
-            lightR = 2.2f; lightG = 2.25f; lightB = 2.0f;
+            lightR = 0.8f; lightG = 0.85f; lightB = 0.75f;
         }
 
         glUniform3f(glGetUniformLocation(shader3d, "uLightPos"), lightPosX, lightPosY, lightPosZ);
@@ -364,7 +379,6 @@ int main()
         }
 
         if (!orderPlaced) {
-            // Show order button (HUD)
             glDisable(GL_DEPTH_TEST);
             glUseProgram(shaderHud);
             glUniform1i(glGetUniformLocation(shaderHud, "uTexture0"), 0);
@@ -387,7 +401,7 @@ int main()
 
                 float stoveHalfW = 1.0f;  
                 float stoveHalfD = 0.75f;  
-                // Stove cooking surface: stoveY (0) + legH (0.5) + topH (0.8) = 0.9 total, then +0.4 for center of top
+
                 float stoveTopY = stoveY + 0.5f + 0.8f;
 
                 if (fryPattyY < stoveTopY + 0.1f) {
@@ -543,7 +557,6 @@ int main()
                             spill.activated = true;
 
                             if (dist < 0.5f) {
-                                // Hit: spill lands on burger stack
                                 float spillOffsetX = 0.0f;
                                 float spillOffsetZ = 0.0f;
                                 if (active.sauceType == 1) {
@@ -560,7 +573,6 @@ int main()
                                 active.placed = true;
                                 currentIngredientIndex++;
                             } else {
-                                // Miss: spill lands on table or floor
                                 bool onTable = (active.x >= tableX - tableHalfW && active.x <= tableX + tableHalfW &&
                                                active.z >= tableZ - tableHalfD && active.z <= tableZ + tableHalfD);
                                 spill.x = active.x;
@@ -619,6 +631,7 @@ int main()
             glUseProgram(shaderHud);
             glUniform1i(glGetUniformLocation(shaderHud, "uTexture0"), 0);
             student->draw(shaderHud, studentTexture);
+            crosshair->draw(shaderHud);
 
             if (currentIngredientIndex >= (int)ingredients.size()) {
                 endMessage->draw(shaderHud, endMessageTex);
@@ -653,6 +666,7 @@ int main()
     delete student;
     delete endMessage;
     delete loadingBar;
+    delete crosshair;
     delete camera;
     delete stoveModel;
     delete tableModel;
